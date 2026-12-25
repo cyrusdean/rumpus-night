@@ -759,3 +759,14 @@ body:not(.has3d) .v-lobby .logo.xl br{display:none}
 .stage.ministage .stack.xl .rows,.stage.ministage .board.two.xl{display:block}
 .stage .grid.small.n20 .vs{margin-top:0}
 .stage .grid.small.n20 .vs .av{width:.82em;height:.82em;margin-right:.03em}
+/* 3D waiting room: the ground fills the screen, so the join card and the game list are kept small */
+.has3d .bigstage .join{width:16.2em;padding:1.2em 1.2em .7em;align-self:flex-start;margin:1em 0 0 -1.6em}
+.has3d .bigstage .join>.kick{margin-top:-2em;font-size:1.15em}
+.has3d .bigstage .qr svg{width:12.4em;height:12.4em;margin:.35em auto .3em}
+.has3d .bigstage .url{font-size:.86em}
+.has3d .bigstage .code{font-size:2.4em}
+.has3d .bigstage .logo{margin-right:-.5em}
+.has3d .bigstage .lobfoot{position:absolute;left:1em;right:1em;bottom:.35em;display:flex;align-items:center}
+.has3d .bigstage .hint{margin:0 .7em 0 0;font-size:.95em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+.has3d .bigstage .menu{margin:0 0 0 auto;flex:none}
+.has3d .bigstage .mini{flex:none;margin:0 .16em;padding:.45em .6em;font-size:.78em;white-space:nowrap;box-shadow:none}

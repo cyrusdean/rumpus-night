@@ -180,8 +180,9 @@ function lobby(el, s0, me, api, out) {
   draw(s0); out.update = draw; return out;
 }
 
+const EMOTES = ['Wave', 'Dance', 'Flip', 'Laugh', 'Love', 'Nap'];
 function controller(root, api) {
-  root.innerHTML = '<div class="stick" role="application" aria-label="Drag to run"><i class="knob"></i><span>Drag to run</span></div><button class="jump" aria-label="Jump">Jump</button>';
+  root.innerHTML = '<div class="stick" role="application" aria-label="Drag to run"><i class="knob"></i><span>Drag to run</span></div><button class="jump" aria-label="Jump">Jump</button><div class="emos">' + EMOTES.map((n, i) => `<button data-em="${i}">${Art.EMOTE[i]}<small>${n}</small></button>`).join('') + '</div>';
   const st = root.querySelector('.stick'), kn = root.querySelector('.knob'), jb = root.querySelector('.jump');
   let id = null, x = 0, y = 0, sx = 0, sy = 0, last = 0, wait = null;
   const send = j => { clearTimeout(wait); wait = null; last = Date.now(); sx = x; sy = y; api.mv(j ? { x, y, j: 1 } : { x, y }); };
@@ -198,6 +199,9 @@ function controller(root, api) {
   st.onpointerup = st.onpointercancel = st.onlostpointercapture = e => { if (e.pointerId === id) stop(); };
   jb.onpointerdown = e => { e.preventDefault(); buzz(18); pop(jb, 'boing'); send(1); };
   jb.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) send(1); } };
+  let emAt = 0; const ems = Array.from(root.querySelectorAll('[data-em]'));
+  ems.forEach(b => b.onclick = () => { pop(b, 'boing'); buzz(12); const now = Date.now(); if (now - emAt < 420) return; emAt = now; api.fx(6 + +b.dataset.em); });
+  ems.forEach(b => { b.onpointerdown = e => { if (e.pointerType === 'touch' && id !== null) { e.preventDefault(); b.click(); } }; }); // a second thumb gets no click while the first one is steering
   [st, jb].forEach(b => { b.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); b.oncontextmenu = e => e.preventDefault(); });
   const beat = setInterval(() => { if (!root.isConnected) return clearInterval(beat); if (document.visibilityState === 'hidden') stop(); else if (id !== null && Date.now() - last > 380) send(); }, 200);
 }

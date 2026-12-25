@@ -80,6 +80,11 @@ export const REACT = [
   p('M10 46H42L12 84H46', 'none', 17) + p('M10 46H42L12 84H46', 'none', 8, 'style="stroke:#5BC8F5"') + p('M56 14H90L58 54H94', 'none', 17) + p('M56 14H90L58 54H94', 'none', 8, 'style="stroke:#5BC8F5"'),
   e(28, 54, 22, 26, '#fff', 6) + e(72, 54, 22, 26, '#fff', 6) + dot(38, 58, 10) + dot(82, 58, 10) + p('M8 24 44 32M92 18 58 26', 'none', 8),
 ].map(x => svg(100, 100, x, 'rx'));
+// Waiting-room emotes: wave, dance, flip, laugh, love, nap
+export const EMOTE = [
+  svg(100, 100, g('rotate(14 50 60)', p('M30 60V30q0-8 7-8t7 8v-10q0-8 7-8t7 8v10-4q0-8 7-8t7 8v22q8-14 16-8 5 5-2 16L72 84Q66 94 50 94 30 94 30 60Z', '#FFD447', 6)) + p('M12 30Q8 42 14 54M4 24', 'none', 6), 'rx'),
+  svg(100, 100, p('M38 74V20L84 10V64', 'none', 9) + p('M38 34 84 24', 'none', 9) + e(26, 76, 16, 12, '#B9A2FF', 6) + e(72, 66, 16, 12, '#B9A2FF', 6), 'rx'),
+  svg(100, 100, p('M20 62A34 34 0 1 1 50 84', 'none', 19) + p('M20 62A34 34 0 1 1 50 84', 'none', 8, 'style="stroke:#3BC48A"') + p('M4 56 38 54 22 84Z', '#3BC48A', 6), 'rx'), REACT[0], REACT[1], REACT[4]];
 export const splat = () => svg(100, 100, p(splatPath, '#E5383B', 4) + p('M34 40q8-8 18-4', 'none', 5, 'style="stroke:#FF9A8B"') + [[40, 56], [58, 48], [62, 64], [48, 70]].map(q => `<ellipse cx="${q[0]}" cy="${q[1]}" rx="3" ry="4.5" fill="#FFD447"/>`).join(''), 'splat');
 
 export const grandma = () => svg(300, 260, g('translate(12 10) scale(.92 .97)',

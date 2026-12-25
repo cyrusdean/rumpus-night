@@ -195,6 +195,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .jump{width:118px;height:118px;border-radius:50%;background:#3BC48A;color:#1C1A17;border:4px solid #FFF8E9;box-shadow:0 9px 0 rgba(255,255,255,.32);font:400 23px/1 Bowlby;touch-action:none;flex:none}
 .jump:active{transform:translateY(7px);box-shadow:0 2px 0 rgba(255,255,255,.32)}
 .p-lobby:not(.vip) .ctrl{margin:auto 0;padding:26px 20px}.p-lobby:not(.vip) .hello{margin-top:10px}.p-lobby:not(.vip) .stick{width:min(168px,44vw);height:min(168px,44vw)}
+.ctrl{flex-wrap:wrap}.ctrl[hidden]{display:none}
+.emos{display:grid;grid-template-columns:repeat(6,1fr);grid-gap:6px;width:100%;margin-top:16px}
+.emos button{min-width:0;min-height:58px;padding:5px 1px 4px;border-radius:14px;background:#3a352e;color:#FFF8E9;touch-action:manipulation}
+.emos svg{display:block;width:100%;height:30px;pointer-events:none}.emos small{display:block;font-size:12px;font-weight:800;line-height:1.1;margin-top:3px;pointer-events:none}
+.emos button:active{background:#FFD447;color:#1C1A17}
 .pick{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px 12px}
 .gcard{position:relative;text-align:center;border:var(--in);border-radius:20px;box-shadow:var(--drop);padding:10px 8px 12px;color:#1C1A17;display:flex;flex-direction:column;align-items:center;min-width:0;transition:transform .06s,box-shadow .06s}
 .gcard:not(:disabled):active,.gcard.chosen{transform:translateY(4px);box-shadow:0 1px 0 #1C1A17}

@@ -6,7 +6,7 @@ import { renderStage, esc } from './stage.js';
 import { mountPad } from './pad.js';
 import { sfx, unlock, setSound, music, setMusic, duck, isUnlocked } from './sfx.js';
 import { Bots } from './bots.js';
-import { REACT, splat, mascot } from './art.js';
+import { REACT, EMOTE, splat, mascot } from './art.js';
 import { script, speak, setVoice, unlockVoice, hush, hasVoice } from './voice.js';
 
 const BUILD = typeof __BUILD__ === 'string' ? __BUILD__ : 'dev', FEST = isFestive(Date.now()); setHats(FEST);
@@ -37,7 +37,7 @@ class Host {
   }
   up(m) { if (!m) return; if (m.t === 'need') { (m.ids || []).slice(0, 60).forEach(i => { if (this.E.S.assets[i]) this.need.add(i); }); return; } if (m.t === 'hello') { if (m.w) this.watch = Date.now(); this.dirty = true; return; }
     if (m.t === 'mv') { if (this.E.S.players[m.pid]) { this.moves.push({ id: m.pid, x: m.x, y: m.y, j: m.j }); this.E.S.players[m.pid].seen = Date.now(); } return; }
-    if (m.t === 'fx') { const now = Date.now(), p = this.E.S.players[m.pid]; if (!p || p.gone || now - (this.fxAt[m.pid] || 0) < 250) return; this.fxAt[m.pid] = now; const f = { t: 'fx', id: m.pid, f: Math.abs(m.f | 0) % 6 }; this.onView(f); if (this.watching() || this.E.S.mirror) this.link.send(f); }
+    if (m.t === 'fx') { const now = Date.now(), p = this.E.S.players[m.pid]; if (!p || p.gone || now - (this.fxAt[m.pid] || 0) < 250) return; this.fxAt[m.pid] = now; const f = { t: 'fx', id: m.pid, f: Math.abs(m.f | 0) % 12 }; this.onView(f); if (this.watching() || this.E.S.mirror) this.link.send(f); }
     this.E.up(m); }
   watching() { return Date.now() - this.watch < 12000; }
   loop() {
@@ -163,7 +163,7 @@ function tv(watch) {
     if (why === 'state') { if (framed) strip.update(s); const r = st.round || (st.of && st.no ? [st.no - 1, st.of] : null); $('.pips').innerHTML = framed && r ? Array.from({ length: r[1] }, (_, i) => `<i class="${i < r[0] ? 'was' : i === r[0] ? 'now' : ''}"></i>`).join('') : ''; $('.trialtag').hidden = !s.trial; }
     if (world && why === 'state') { world.players(s.players); world.mode(s.screen === 'lobby' ? 'lobby' : s.screen === 'podium' ? 'podium' : hangout(st) ? 'row' : '', st.order || []); const m = {}; s.players.forEach(p => { m[p.id] = stateOf(st, p.id); if (s.screen === 'game') world.label(p.id, `${p.name}  ${p.score}`); }); world.states(m); }
     tvEl.classList.toggle('hang', hangout(st)); if (why === 'state') chat(s);
-    P.paint(c, why === 'asset'); $('.veil').hidden = !s.paused; $('.tvcode').textContent = s.screen === 'lobby' ? '' : 'Join with ' + s.code; if ($('[data-new]')) $('[data-new]').hidden = s.screen !== 'lobby';
+    P.paint(c, why === 'asset'); if (world && s.screen === 'lobby') { const j = $('.join'), r = j && j.getBoundingClientRect(); if (r && r.width) world.sign(r.right / innerWidth, r.bottom / innerHeight); } $('.veil').hidden = !s.paused; $('.tvcode').textContent = s.screen === 'lobby' ? '' : 'Join with ' + s.code; if ($('[data-new]')) $('[data-new]').hidden = s.screen !== 'lobby';
     if (why !== 'state') return;
     if (prev && turn && ['howto', 'intro', 'scores', 'podium', 'coach'].includes(st.v)) { const w = $('.wipe'); w.classList.remove('run'); void w.offsetWidth; w.classList.add('run'); sfx.wipe(); }
     sounds(s, prev); const l = script(s, prev); if (turn && !l.length && prev) { hush(); hideCap(); } if (l.length) say(l);
@@ -173,7 +173,12 @@ function tv(watch) {
   const hideCap = () => { cap.hidden = true; band.classList.remove('talking'); clearTimeout(capT); };
   const say = l => { duck(true); speak(l, { onLine: t => { clearTimeout(capT); cap.hidden = !t; cap.textContent = t || ''; band.classList.toggle('talking', !!t); }, onEnd: () => { duck(false); band.classList.remove('talking'); clearTimeout(capT); capT = setTimeout(hideCap, 1600); } }); };
   const nm = id => { const p = c.s && c.s.players.find(p => p.id === id); return p ? p.name : ''; };
-  c.onFx = m => { if (m.t === 'fx') { if (m.f !== 3 && c.s && c.s.screen !== 'podium') bubbles.say(m.id, `<span class="rx">${REACT[m.f]}</span>`, 1900); if (m.f === 3 || !c.s || c.s.screen === 'podium') toss(layer, m, nm(m.id)); if (world) world.input(m.id, { j: 1 }); } else if (world) m.l.forEach(x => world.input(x.id, x)); };
+  const HI = ['Hi!', 'Hello!', 'Hey, you!', 'Yoo-hoo!', 'Over here!'], WHEE = ['Wheee!', 'Ta-da!', 'Hup!', 'Watch this!'], rand = a => a[Math.floor(Math.random() * a.length)];
+  const emote = m => { // emotes belong to the waiting room, where the characters act them out
+    if (!world || !c.s || c.s.screen !== 'lobby') return; const k = m.f - 6; world.emote(m.id, k);
+    bubbles.say(m.id, k === 0 ? rand(HI) : k === 2 ? rand(WHEE) : `<span class="rx">${EMOTE[k]}</span>`, [1800, 2900, 1300, 1900, 1900, 4800][k]); if (k === 2) sfx.boing(); else if (k !== 5) sfx.pop();
+  };
+  c.onFx = m => { if (m.t === 'fx' && m.f > 5) emote(m); else if (m.t === 'fx') { if (m.f !== 3 && c.s && c.s.screen !== 'podium') bubbles.say(m.id, `<span class="rx">${REACT[m.f]}</span>`, 1900); if (m.f === 3 || !c.s || c.s.screen === 'podium') toss(layer, m, nm(m.id)); if (world) world.input(m.id, { j: 1 }); } else if (world) m.l.forEach(x => world.input(x.id, x)); };
   const sounds = (s, p) => {
     if (!p) return; if (s.players.length > p.players.length) { sfx.join(); if (s.screen === 'lobby') s.players.filter(x => !p.players.some(y => y.id === x.id)).forEach((x, i) => setTimeout(() => bubbles.say(x.id, pickBy(['Hi!', 'I’m here!', 'Hello!', 'Party time!'], x.id, i), 2600), 900)); }
     const a = s.stage, b = p.stage;
@@ -185,7 +190,7 @@ function tv(watch) {
   if (Q.get('3d') !== '0') {
     let ok = false; try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e) { }
     const off = () => { world = null; document.body.classList.remove('has3d'); $('.world').style.display = 'none'; if (host) { host.world = false; host.dirty = true; } if (c.s) P.paint(c, true); };
-    if (ok) loadWorld().then(w => { world = w.createWorld($('.world'), { festive: FEST, onFail: off, onEvent: (t, id) => { if (t === 'star') { sfx.star(); toss(layer, { f: 2 }, nm(id)); } else if (t === 'jump') sfx.jump(); else if (t === 'boing' || t === 'bonk') sfx.boing(); } }); window.__world = world; document.body.classList.add('has3d'); if (host) { host.world = true; host.dirty = true; } if (c.s) { c.onUpdate('state'); P.paint(c, true); } }).catch(off);
+    if (ok) loadWorld().then(w => { world = w.createWorld($('.world'), { festive: FEST, onFail: off, onEvent: (t, id) => { if (t === 'star') sfx.star(); else if (t === 'bigstar') { sfx.crown(); toss(layer, { f: 2 }, nm(id) + ' +3'); } else if (t === 'jump') sfx.jump(); else if (t === 'boing' || t === 'bonk') sfx.boing(); } }); window.__world = world; document.body.classList.add('has3d'); if (host) { host.world = true; host.dirty = true; } if (c.s) { c.onUpdate('state'); P.paint(c, true); } }).catch(off);
   }
   if (watch) {
     const hello = () => link.send({ t: 'hello', w: world ? 1 : 0 }); link = new Link(watch, 'player', m => c.recv(m), () => link && hello());
