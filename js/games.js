@@ -47,7 +47,7 @@ const oneup = {
     const g = E.S.g, n = E.S.ph.name, title = g.prompts[g.r], kick = `Prompt ${g.r + 1} of 3`;
     if (n === 'write') return { v: 'prompt', kick, title, sub: 'Write your answer on your phone' };
     if (n === 'topper') return { v: 'prompt', kick: 'Now top this', title, quote: g.champ.text, by: g.champ.by, sub: 'Everyone else: write something even better' };
-    if (n === 'vote') return { v: 'ballot', kick: g.top ? 'Did anyone top it?' : 'Vote for your favourite', title, opts: g.opts.map(o => o.text) };
+    if (n === 'vote') return { v: 'ballot', kick: g.top ? 'Did anyone top it?' : 'Vote for your favorite', title, opts: g.opts.map(o => o.text) };
     return { v: 'results', kick: !g.opts.length ? 'Nobody wrote anything. Awkward.' : g.top ? (g.champ.defended ? 'Unbeatable! The champ holds on' : 'Topped!') : 'The one to beat', title, rows: g.opts };
   },
   pad(E, id) {
