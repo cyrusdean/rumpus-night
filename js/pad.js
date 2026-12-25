@@ -199,7 +199,7 @@ function controller(root, api) {
   jb.onpointerdown = e => { e.preventDefault(); buzz(18); pop(jb, 'boing'); send(1); };
   jb.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) send(1); } };
   [st, jb].forEach(b => { b.addEventListener('touchstart', e => e.preventDefault(), { passive: false }); b.oncontextmenu = e => e.preventDefault(); });
-  const beat = setInterval(() => { if (!root.isConnected) return clearInterval(beat); if (document.visibilityState === 'hidden') stop(); else if (id !== null && Date.now() - last > 950) send(); }, 250);
+  const beat = setInterval(() => { if (!root.isConnected) return clearInterval(beat); if (document.visibilityState === 'hidden') stop(); else if (id !== null && Date.now() - last > 380) send(); }, 200);
 }
 
 // ───── Gravy Emergency ─────
