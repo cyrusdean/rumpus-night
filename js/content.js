@@ -1,15 +1,15 @@
 // All prompts, topics and words are written for this pack.
 export const GAMES = {
   oneup: { name: 'One-Up', min: 3, time: '10 min', color: 'coral', tag: 'Write the funniest answer. Then try to beat it.',
-    how: ['Everyone answers the same silly prompt.', 'Vote for your favorite. The winner becomes the one to beat.', 'Everyone else gets a second shot to top it. If the champ survives, big bonus.'] },
+    how: ['Everyone answers the same prompt. Watch out, some of them are about you.', 'Vote for your favorite. The winner becomes the one to beat.', 'Everyone else gets a second shot to top it. The last prompt is worth double.'] },
   stitched: { name: 'Stitched Up', min: 3, time: '10 min', color: 'lilac', tag: 'Draw a head. Pass it on. Regret everything.',
-    how: ['Draw a head, then a body, then legs. Each one is for a different creature.', 'You only see the very edge of what came before.', 'The finished creatures get named, then compete for your votes.'] },
+    how: ['Draw a head, then a body, then legs. Each one is for a different creature.', 'You only see the very edge of what came before.', 'Creatures get a name and a catchphrase, then compete for your votes.'] },
   smuggler: { name: 'Smooth Smuggler', min: 3, time: '14 min', color: 'night', tag: 'Give a speech. Sneak in the secret words.',
-    how: ['On your turn, stand up and talk about a serious topic for 45 seconds.', 'Sneak in your three secret words without anyone noticing.', 'Everyone else then guesses which words were smuggled.'] },
+    how: ['On your turn, stand up and talk about a serious topic for 45 seconds.', 'Sneak in your three secret words, and work in the curveball when it hits the TV.', 'Everyone else then guesses which words were smuggled.'] },
   dial: { name: 'Dial It In', min: 3, time: '10 min', color: 'teal', tag: 'Describe a secret thing using only sliders.',
     how: ['You get a secret thing from the board. Rate it on four odd scales.', 'Your ratings go up for everyone to puzzle over.', 'You score when people guess it, and so do they.'] },
-  gravy: { name: 'Gravy Emergency', min: 2, time: '6 min', color: 'mustard', tag: 'Cook dinner together. Shout a lot.',
-    how: ['Your phone shows an order. The button for it is probably on someone else’s phone.', 'Shout your order out loud, and listen for the ones you can do.', 'Keep dinner alive through three shifts. Wrong taps and missed orders burn it.'] },
+  gravy: { name: 'Gravy Emergency', min: 2, time: '6 min', color: 'mustard', tag: 'Cook together. Steal snacks. Blame Grandma.',
+    how: ['Shout the order on your phone. Someone else has the button for it.', 'Feeling sneaky? Steal a bite for points, but the others get a chance to catch you.', 'If dinner burns, thieves lose everything they stole. Three shifts, faster each time.'] },
 };
 export const PROMPTS = [
   'The worst thing to say right after “I do”', 'A terrible name for a family restaurant', 'What the dog is really thinking during dinner',
@@ -29,6 +29,16 @@ export const PROMPTS = [
   'The worst thing to be world famous for', 'A question that ends a job interview instantly', 'What your socks do when they go missing',
   'The least scary haunted house attraction', 'A bold new use for leftover cranberry sauce', 'What’s written on the world’s worst greeting card',
 ];
+export const ABOUT = [
+  'What {n} is really doing when they say they’re “almost ready”', 'The title of {n}’s tell-all autobiography', 'What {n} would be famous for in the year 3000', 'The strangest thing you’d find in {n}’s suitcase',
+  'If {n} opened a restaurant, it would be called this', '{n}’s secret talent that nobody asked to see', 'The warning label that should come with {n}', 'What {n} would say to a talking raccoon',
+  'A new holiday invented by {n}', 'What {n} dreams about', 'The first law {n} would pass as president', 'The name of {n}’s one-person band', 'What {n} was voted “Most Likely To” do in school',
+  'The real reason {n} was late', 'What a parrot would learn after a week with {n}', '{n}’s signature wrestling move', 'What {n} would do with one million rubber ducks', 'The worst possible job for {n}',
+  'What it says on the statue of {n}', 'What {n} keeps in the emergency drawer', 'The plot of a disaster movie starring {n}', 'How {n} would try to win an argument with a bear',
+];
+export const CURVES = ['Now give an example with a goose in it', 'Explain it to a five-year-old', 'Now make it sound terrifying', 'Mention what your lawyer said about this', 'Act out the next part', 'Admit something you probably shouldn’t', 'Now sell it to us for $19.99', 'Reveal the shocking statistic', 'Thank your sponsor', 'Describe the time it all went wrong', 'Take a question from someone in the room', 'Finish with an inspiring quote you just made up', 'Say who you blame, and why', 'Whisper the next bit like it’s a secret', 'Now demonstrate the correct technique'];
+export const RULES = ['Opera voices only', 'Whisper everything', 'Everyone is a pirate now', 'Say “chef” after everything', 'Nobody may use names', 'Talk like a movie trailer', 'Stand on one leg', 'Everyone is extremely polite', 'Use one hand only', 'Talk like a robot', 'Everyone is a very old wizard', 'You must point at whoever you’re shouting at', 'No smiling. This is a serious kitchen', 'Everyone is crying about it'];
+export const SNACKS = ['pie', 'stuffing', 'whole cheese board', 'crispy bit', 'biggest cookie', 'last dinner roll', 'marshmallows', 'cranberry sauce', 'whipped cream', 'drumstick'];
 export const HEADS = ['someone who just heard gossip', 'a very smug bird', 'the king of the leftovers', 'somebody who hasn’t slept in a week', 'a vegetable with big opinions', 'an extremely fancy fish', 'a robot in love', 'your least trustworthy neighbor', 'an ancient wizard on vacation', 'something that lives under the stairs', 'a baby with a job in finance', 'a cat who knows a secret', 'a cowboy from space', 'a marshmallow with feelings'];
 export const BODIES = ['wearing the ugliest sweater ever knitted', 'a bodybuilder made of dough', 'a teapot in disguise', 'far too many arms', 'dressed for the wrong weather', 'a knight on laundry day', 'built like a refrigerator', 'an opera singer’s outfit', 'covered in useful pockets', 'halfway through eating something', 'a wasp at a wedding', 'made entirely of presents', 'a superhero on a tight budget', 'carrying all the groceries in one trip'];
 export const LEGS = ['built for speed, not beauty', 'one leg is having a better day', 'ballet dancer below the waist', 'wheels, but bad ones', 'stuck in a bucket', 'very expensive shoes', 'octopus on a night out', 'chicken, but proud', 'roller skates for the first time', 'standing in something horrible', 'tree trunk with toenails', 'mid-disco', 'slippers and confidence', 'more knees than needed'];

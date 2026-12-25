@@ -3,14 +3,15 @@ import { GAMES } from './content.js';
 import { MODS } from './games.js';
 import { AV_COUNT } from './avatars.js';
 
-const GRACE = 2500, AWAY = 15000, MAX = 10;
+const VER = 2, GRACE = 2500, AWAY = 15000, MAX = 10;
 export const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
 export class Engine {
   constructor({ code, mirror = false, saved = null, now = Date.now, rnd = Math.random, used = {}, onChange = () => { } }) {
     this.now = now; this.rnd = rnd; this.onChange = onChange; this.last = now();
     this.S = saved || { code, mirror, players: {}, order: [], screen: 'lobby', game: null, g: null, assets: {}, used, ph: { name: 'lobby', id: 1, end: 0 }, paused: 0, night: {}, played: [], seq: 0, gid: 0 };
-    if (saved) { this.shift(now() - (saved.at || now())); for (const p of Object.values(saved.players)) p.seen = now(); }
+    if (saved) { this.shift(now() - (saved.at || now())); for (const p of Object.values(saved.players)) p.seen = now(); if (saved.ver !== VER && saved.screen !== 'lobby') this.lobby(); } // a game saved by an older version can't be continued
+    this.S.ver = VER;
   }
   // ---- helpers for games ----
   shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -25,7 +26,7 @@ export class Engine {
   P(id) { return this.S.players[id] || { id, name: 'Someone', av: 7, score: 0, on: false }; }
   here() { return this.S.order.filter(id => !this.S.players[id].gone); }
   active() { return this.here().filter(id => this.S.players[id].on); }
-  add(id, pts) { const p = this.S.players[id]; if (p) p.score += Math.round(pts); }
+  add(id, pts) { const p = this.S.players[id]; if (p) p.score = Math.max(0, p.score + Math.round(pts)); }
   phase(name, secs, { input = false, need = null } = {}) {
     this.S.ph = { name, id: this.S.ph.id + 1, end: secs ? this.now() + secs * 1000 : 0, secs: secs || 0, input, need, done: [] };
   }

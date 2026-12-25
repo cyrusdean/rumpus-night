@@ -64,21 +64,45 @@ export function mountPad(el, s, me, pad, api) {
   }
   if (pad.k === 'speak') {
     const said = new Set(pad.said);
-    el.innerHTML = `<p>${pad.live ? 'You’re on! Talk about' : 'Your topic'}</p><h2>${esc(pad.topic)}</h2><p class="lbl">${pad.live ? 'Tap each word once you’ve said it' : 'Smuggle these in without being noticed'}</p><div class="cargo">${pad.real.map(w => `<button data-w="${esc(w)}" class="${said.has(w) ? 'sel' : ''}" ${pad.live ? '' : 'disabled'}>${esc(w)}</button>`).join('')}</div><p class="lbl">Red herrings. Say these to throw them off</p><p class="bluff">${pad.bluff.map(w => `<span>${esc(w)}</span>`).join('')}</p><button class="go">${pad.live ? 'I’m finished' : 'I’m standing up. Start!'}</button>`;
+    el.innerHTML = `<p>${pad.live ? 'You’re on! Talk about' : 'Your topic'}</p><h2>${esc(pad.topic)}</h2><p class="curvep" hidden></p><p class="lbl">${pad.live ? 'Tap each word once you’ve said it' : 'Smuggle these in without being noticed'}</p><div class="cargo">${pad.real.map(w => `<button data-w="${esc(w)}" class="${said.has(w) ? 'sel' : ''}" ${pad.live ? '' : 'disabled'}>${esc(w)}</button>`).join('')}</div><p class="lbl">Red herrings. Say these to throw them off</p><p class="bluff">${pad.bluff.map(w => `<span>${esc(w)}</span>`).join('')}</p><button class="go">${pad.live ? 'I’m finished' : 'I’m standing up. Start!'}</button>`;
     qa('[data-w]').forEach(b => b.onclick = () => { const w = b.dataset.w, on = !said.has(w); if (on) said.add(w); else said.delete(w); b.classList.toggle('sel', on); buzz(15); act({ w, on }); });
+    const cv = (s, p) => { const c = q('.curvep'); if (p.curve && c.hidden) { c.hidden = false; c.innerHTML = `<b>Curveball!</b> ${esc(p.curve)}`; buzz([60, 40, 60]); } }; cv(s, pad); out.update = cv;
     q('.go').onclick = () => once(q('.go'), { go: 1 }); return out;
   }
   if (pad.k === 'draw') return drawPad(el, pad, key, once, api, out);
   if (pad.k === 'cook') {
-    let lastFb = pad.fb ? pad.fb.id : 0, oid = -1, misId = -1, taps = 0, tt;
-    el.innerHTML = `<div class="order"></div><div class="stations">${pad.st.map(x => `<button data-s="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="mishap" hidden></div>`;
-    const ord = q('.order'), mis = q('.mishap');
-    qa('[data-s]').forEach(b => b.onpointerdown = e => { e.preventDefault(); if (pad.deal) return; buzz(12); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 160); api.act({ k, s: b.dataset.s, fast: 1 }); });
+    let lastFb = pad.fb ? pad.fb.id : 0, oid = -1, misId = -1, taps = 0, tt, zone = '';
+    const HINT = { tap: 'Tap', hold: 'Hold it down', mash: 'Tap 5 times, fast', rub: 'Rub side to side' };
+    el.innerHTML = `${pad.rule ? `<p class="rulebar">House rule: ${esc(pad.rule)}</p>` : ''}<div class="order"></div><div class="stations">${pad.st.map((x, i) => `<button data-s="${esc(x)}"><i class="prog"></i><b>${esc(x)}</b><small>${HINT[(pad.kinds || [])[i]] || 'Tap'}</small></button>`).join('')}</div><div class="snack"></div><div class="mishap" hidden></div>`;
+    const ord = q('.order'), mis = q('.mishap'), snack = q('.snack');
+    // Each job has its own move. Only a finished move is sent, so letting go early costs nothing.
+    const gesture = (b, kind, done) => {
+      const bar = b.querySelector('.prog'), set = v => { bar.style.width = Math.min(100, v) + '%'; }; let n = 0, last = 0, x = null, t = null, dist = 0, off;
+      const fin = () => { set(0); n = dist = 0; x = null; buzz(12); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 160); done(); };
+      b.oncontextmenu = e => e.preventDefault();
+      b.onpointerdown = e => {
+        e.preventDefault(); if (pad.deal || b.disabled) return; try { b.setPointerCapture(e.pointerId); } catch (y) { }
+        if (kind === 'hold') { bar.style.transition = 'width .8s linear'; set(100); clearTimeout(t); t = setTimeout(() => { t = null; bar.style.transition = ''; fin(); }, 800); }
+        else if (kind === 'mash') { const now = Date.now(); if (now - last > 1500) n = 0; last = now; n++; buzz(8); set(n * 20); clearTimeout(off); off = setTimeout(() => { n = 0; set(0); }, 1500); if (n >= 5) { clearTimeout(off); fin(); } }
+        else if (kind === 'rub') { x = e.clientX; dist = 0; } else fin();
+      };
+      b.onpointermove = e => { if (kind !== 'rub' || x === null) return; dist += Math.abs(e.clientX - x); x = e.clientX; const w = b.offsetWidth * 1.6; set(dist / w * 100); if (dist >= w) fin(); };
+      b.onpointerup = b.onpointercancel = () => { if (t) { clearTimeout(t); t = null; bar.style.transition = ''; set(0); } if (kind === 'rub') { x = null; dist = 0; set(0); } };
+    };
+    qa('[data-s]').forEach((b, i) => gesture(b, (pad.kinds || [])[i] || 'tap', () => api.act({ k, s: b.dataset.s, fast: 1 })));
+    const snacks = p => {
+      const t = p.thief, sig = JSON.stringify([t, p.loot, p.solo, !t && p.bite]); if (sig === zone) return; zone = sig;
+      if (p.solo) { snack.innerHTML = ''; return; }
+      if (!t) { snack.innerHTML = `<button class="bite" ${p.bite ? '' : 'disabled'}><i class="prog"></i><b>Hold to steal a bite</b><small>${p.loot ? `${p.loot} stolen so far. Don’t let dinner burn!` : '+150 if you get away with it'}</small></button>`; gesture(q('.bite'), 'hold', () => api.act({ k, bite: 1, fast: 1 })); return; }
+      if (t.me) { snack.innerHTML = `<p class="shh">You ate the ${esc(t.food)}. Act natural!</p>`; return; }
+      snack.innerHTML = `<p class="shh">${t.tried ? 'Accusation made.' : `Who ate the ${esc(t.food)}? Wrong guess: −50`}</p>${t.tried ? '' : `<div class="faces n${t.sus.length}">${t.sus.map(x => `<button data-who="${esc(x.id)}">${avatar(x.av)}<b>${esc(x.name)}</b></button>`).join('')}</div>`}`;
+      if (!t.tried) buzz(60); qa('[data-who]').forEach(b => b.onclick = () => { qa('[data-who]').forEach(y => { y.disabled = true; }); b.classList.add('sel'); api.act({ k, who: b.dataset.who, tid: t.id, fast: 1 }); });
+    };
     const upd = (s, p) => {
       if (p.deal) { ord.innerHTML = '<small>Shift ' + (p.sh + 1) + '</small><b>These are your buttons. Read them out!</b>'; return; }
       if (p.order && p.order.id !== oid) { oid = p.order.id; ord.innerHTML = `<small>Shout this!</small><b>${esc(p.order.s)}!</b><i class="fuse"><u style="animation-duration:${p.order.d}ms;animation-delay:-${p.order.d - p.order.left}ms"></u></i>`; }
       if (!p.order) { oid = -1; ord.innerHTML = '<b>Listen out…</b>'; }
-      ord.classList.toggle('hold', !!p.mis || s.paused);
+      ord.classList.toggle('hold', !!p.mis || s.paused); snacks(p);
       if (p.fb && p.fb.id !== lastFb) { lastFb = p.fb.id; const b = qa('[data-s]').find(b => b.dataset.s === p.fb.s); if (b) { const c = p.fb.ok ? 'yes' : 'nope'; b.classList.add(c); setTimeout(() => b.classList.remove(c), 450); buzz(p.fb.ok ? 30 : [40, 40, 40]); } }
       if (p.mis && p.mis.id !== misId) {
         misId = p.mis.id; taps = p.mis.got; mis.hidden = false; buzz([80, 50, 80]);

@@ -106,7 +106,7 @@ function tv(watch) {
     const a = s.stage, b = p.stage;
     if (s.timer.id !== p.timer.id) { a.v === 'podium' ? sfx.win() : ['results', 'gallery', 'words', 'scores'].includes(a.v) || a.answer !== undefined ? sfx.reveal() : sfx.next(); }
     else if (a.done && b.done && a.done.length > b.done.length) sfx.pop();
-    if (a.v === 'kitchen' && a.log && (!b.log || a.log.id !== b.log.id)) a.log.ok ? sfx.good() : sfx.bad(); if (a.mis && !b.mis) sfx.alarm();
+    if (a.v === 'kitchen' && a.log && (!b.log || a.log.id !== b.log.id)) a.log.ok ? sfx.good() : sfx.bad(); if (a.mis && !b.mis) sfx.alarm(); if (a.thief && !b.thief) sfx.crunch(); if (a.curve && !b.curve) sfx.alarm();
   };
   if (watch) {
     link = new Link(watch, 'player', m => c.recv(m), () => link && link.send({ t: 'hello' }));
