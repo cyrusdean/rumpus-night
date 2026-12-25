@@ -62,7 +62,8 @@ export function createWorld(canvas, { festive, onEvent, onFail }) {
   const jump = o => { if (o.jumps < 2) { o.v.y = o.jumps ? 8.4 : 9.6; o.jumps++; o.air = true; o.sq = -.25; onEvent('jump', o.id); } };
   function sim(o, dt, list) {
     o.idle += dt;
-    if (o.bot || o.idle > 14) { o.think = (o.think || 0) - dt; if (o.think < 0) { o.think = rnd(.7, 2.4); const go = Math.random() < .65, home = Math.hypot(o.p.x, o.p.z) > 6, a = home ? Math.atan2(-o.p.z, -o.p.x) : Math.random() < .3 ? Math.atan2(star.position.z - o.p.z, star.position.x - o.p.x) : rnd(0, 6.28); o.in = go ? { x: Math.cos(a) * .7, y: Math.sin(a) * .7 } : { x: 0, y: 0 }; if (Math.random() < .3) jump(o); } }
+    if (!o.bot && o.idle > 1.5) o.in = { x: 0, y: 0 }; // a held stick repeats several times a second, so silence means let go
+    if (o.bot) { o.think = (o.think || 0) - dt; if (o.think < 0) { o.think = rnd(.7, 2.4); const go = Math.random() < .65, home = Math.hypot(o.p.x, o.p.z) > 6, a = home ? Math.atan2(-o.p.z, -o.p.x) : Math.random() < .3 ? Math.atan2(star.position.z - o.p.z, star.position.x - o.p.x) : rnd(0, 6.28); o.in = go ? { x: Math.cos(a) * .7, y: Math.sin(a) * .7 } : { x: 0, y: 0 }; if (Math.random() < .3) jump(o); } }
     const k = Math.min(1, dt * (o.air ? 5 : 11)); o.v.x += (o.in.x * 6.6 - o.v.x) * k; o.v.z += (o.in.y * 6.6 - o.v.z) * k; o.v.y -= 24 * dt; const py = o.p.y; o.p.addScaledVector(o.v, dt);
     let floor = Math.hypot(o.p.x, o.p.z) < R ? 0 : -99, pad = null;
     for (const s of solids) { const dx = o.p.x - s.x, dz = o.p.z - s.z, m = s.r + .5; if (Math.abs(dx) < m && Math.abs(dz) < m) { if (py >= s.h - .25) { if (Math.abs(dx) < s.r + .25 && Math.abs(dz) < s.r + .25) { floor = s.h; pad = s; } } else if (Math.abs(dx) > Math.abs(dz)) { o.p.x = s.x + Math.sign(dx) * m; } else o.p.z = s.z + Math.sign(dz) * m; } }
