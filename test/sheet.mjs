@@ -1,4 +1,5 @@
+// Contact sheet: node test/sheet.mjs <out> <tile width> <columns> <folder> <prefix...>
 import { chromium } from 'playwright-core'; import fs from 'node:fs'; import path from 'node:path';
-const [out, w, cols, ...pats] = process.argv.slice(2); const fsx = fs.readdirSync('test/shots').filter(f => pats.some(p => f.startsWith(p)) && !f.startsWith('sheet'));
-const b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage({ viewport: { width: w * cols + 20, height: 600 } });
-await p.setContent(`<body style="margin:0;font:12px sans-serif;display:flex;flex-wrap:wrap">` + fsx.map(f => `<div style="width:${w}px"><div>${f}</div><img width="${w - 6}" src="data:image/png;base64,${fs.readFileSync(path.join('test/shots', f)).toString('base64')}"></div>`).join('')); await p.screenshot({ path: 'test/shots/sheet-' + out + '.png', fullPage: true }); await b.close();
+const [out, w, cols, dir, ...pats] = process.argv.slice(2), d = path.join('test/shots', dir), fsx = fs.readdirSync(d).filter(f => f.endsWith('.png') && pats.some(p => f.startsWith(p)));
+const b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage({ viewport: { width: w * cols + 4, height: 400 } }); await p.setContent(`<body style="margin:0;font:12px sans-serif;display:flex;flex-wrap:wrap">` + fsx.map(f => `<div style="width:${w}px"><div>${f}</div><img width="${w - 6}" src="data:image/png;base64,${fs.readFileSync(path.join(d, f)).toString('base64')}"></div>`).join(''));
+const h = await p.evaluate(() => document.body.scrollHeight); await p.setViewportSize({ width: w * cols + 4, height: Math.min(h, 4000) }); await p.waitForTimeout(300); await p.screenshot({ path: 'test/shots/sheet-' + out + '.png' }); await b.close();

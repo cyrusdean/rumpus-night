@@ -1,5 +1,5 @@
-const C = ['#FF5A3C', '#FFD447', '#5BC8F5', '#FF8FB1', '#3BC48A', '#B9A2FF', '#FF9F2E', '#F4F1E6', '#7FE0D0', '#E86BD0', '#A9D93B', '#8FA6FF'];
-const B = [
+export const C = ['#FF5A3C', '#FFD447', '#5BC8F5', '#FF8FB1', '#3BC48A', '#B9A2FF', '#FF9F2E', '#F4F1E6', '#7FE0D0', '#E86BD0', '#A9D93B', '#8FA6FF'];
+export const B = [
   '<circle cx="50" cy="52" r="40"/>', '<rect x="12" y="14" width="76" height="76" rx="22"/>',
   '<path d="M50 6 62 24 84 18 82 41 97 55 79 67 78 90 56 84 38 97 29 77 7 72 17 52 6 33 28 28Z"/>',
   '<path d="M50 90C10 66 6 44 12 30c8-18 30-18 38-2 8-16 30-16 38 2 6 14 2 36-38 60Z"/>',
@@ -10,7 +10,7 @@ const B = [
   '<path d="M30 8h40l22 24v38L70 94H30L8 70V32Z"/>', '<path d="M34 20h32v14c18 6 24 20 24 32 0 18-16 28-40 28S10 84 10 66c0-12 6-26 24-32Z"/>'];
 const eye = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}"/>`;
 const L = d => `<path d="${d}" fill="none" stroke="#1C1A17" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
-const F = [
+export const F = [
   eye(37, 48) + eye(63, 48) + L('M36 64q14 13 28 0'), eye(36, 46) + eye(64, 46) + `<ellipse cx="50" cy="66" rx="8" ry="10"/>`,
   L('M32 50q5-7 10 0') + L('M58 50q5-7 10 0') + L('M38 62q12 12 24 0'), eye(37, 42) + L('M58 43h11') + L('M40 60q12 8 22-3'),
   eye(40, 62, 6) + eye(60, 62, 6) + L('M44 78h12'), eye(36, 48) + eye(64, 48) + L('M36 68q14-12 28 0'),
@@ -20,4 +20,7 @@ const F = [
   eye(38, 58) + eye(62, 58) + `<path d="M38 70h24q-2 13-12 13T38 70Z"/>`];
 export const AV_COUNT = 12;
 export const avColor = i => C[i % 12];
-export const avatar = (i, cls = '') => `<svg class="av ${cls}" viewBox="-2 0 104 102" aria-hidden="true"><g fill="${C[i % 12]}" stroke="#1C1A17" stroke-width="3.5" stroke-linejoin="round">${B[i % 12]}</g><g fill="#1C1A17">${F[i % 12]}</g></svg>`;
+let hats = false; export const setHats = v => { hats = v; };
+const HAT = '<path d="M27 15Q38-14 80-7 70 1 73 15Z" fill="#E5383B" stroke="#1C1A17" stroke-width="3.5" stroke-linejoin="round"/><rect x="21" y="9" width="58" height="12" rx="6" fill="#fff" stroke="#1C1A17" stroke-width="3.5"/><circle cx="82" cy="-5" r="7" fill="#fff" stroke="#1C1A17" stroke-width="3.5"/>';
+export const avatarIn = i => `<g fill="${C[i % 12]}" stroke="#1C1A17" stroke-width="3.5" stroke-linejoin="round">${B[i % 12]}</g><g fill="#1C1A17">${F[i % 12]}</g>${hats ? HAT : ''}`;
+export const avatar = (i, cls = '') => `<svg class="av ${cls}" viewBox="${hats ? '-4 -16 108 118' : '-2 0 104 102'}" aria-hidden="true">${avatarIn(i)}</svg>`;
