@@ -4,7 +4,7 @@ import { THEMES } from './themes.js';
 import { MODS } from './games.js';
 import { AV_COUNT } from './avatars.js';
 
-const VER = 3, GRACE = 2500, AWAY = 15000, MAX = 15;
+const VER = 3, GRACE = 2500, AWAY = 15000, SWEEP = 60000, MAX = 15;
 export const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
 export class Engine {
@@ -92,6 +92,12 @@ export class Engine {
   }
   freeAv(av) { const taken = this.here().map(id => this.S.players[id].av); for (let i = 0; i < AV_COUNT && taken.includes(av); i++) av = (av + 1) % AV_COUNT; return av; }
   dropBots(n) { for (const id of this.bots().slice(0, n)) { this.S.players[id].gone = true; this.S.players[id].on = false; } if (this.S.screen === 'lobby') this.S.order = this.S.order.filter(id => !(this.S.players[id].bot && this.S.players[id].gone)); this.check(); }
+  leave(p) { p.gone = true; p.on = false; }
+  // Between games, seats go free a minute after a phone goes quiet, or at once if the same name is back on another phone. A phone that wakes up later rejoins by itself.
+  sweep(now) {
+    const all = this.here().map(id => this.S.players[id]).filter(p => !p.bot), names = all.filter(p => p.on).map(p => p.name.toLowerCase()); let ch = false;
+    for (const p of all) if (!p.on && (now - p.seen > SWEEP || names.includes(p.name.toLowerCase()))) { this.leave(p); ch = true; } return ch;
+  }
   // ---- input ----
   up(m) {
     if (!m || typeof m.pid !== 'string' || m.t === 'mv') return;
@@ -103,18 +109,21 @@ export class Engine {
     }
     if (m.t === 'join') {
       const name = clean(m.name, 14) || 'Mystery Guest';
-      if ((!p || p.gone) && this.here().length >= MAX) { // a real person always beats a practice player
-        this.dropBots(1); if (this.here().length >= MAX) { this.full = { ...(this.full || {}), [m.pid]: now }; return this.onChange(); }
+      const twin = this.here().map(id => S.players[id]).find(x => x.id !== m.pid && !x.bot && !x.on && x.name.toLowerCase() === name.toLowerCase()); // the same person back in another browser
+      if (twin) { this.leave(twin); if (S.night[twin.id]) { S.night[m.pid] = Math.max(S.night[m.pid] || 0, S.night[twin.id]); delete S.night[twin.id]; } }
+      if ((!p || p.gone) && this.here().length >= MAX) { // whoever is here beats an empty seat, and a real person always beats a practice player
+        const away = this.here().map(id => S.players[id]).filter(x => !x.on && !x.bot).sort((a, b) => a.seen - b.seen)[0]; if (away) this.leave(away); else this.dropBots(1); if (this.here().length >= MAX) { this.full = { ...(this.full || {}), [m.pid]: now }; return this.onChange(); }
       }
       if (!p) {
         const av = this.freeAv((m.av | 0) % AV_COUNT);
         p = S.players[m.pid] = { id: m.pid, name, av, score: 0, on: true, seen: now, acks: m.n ? [m.n] : [] };
         S.order.push(m.pid);
-      } else { p.name = name; p.gone = false; }
+      } else { p.name = name; if (p.gone) p.av = this.freeAv(p.av); p.gone = p.kicked = false; }
+      if (this.full) delete this.full[m.pid];
     }
     if (!p || p.gone) { this.onChange(); return; }
     const was = p.on; p.seen = now; p.on = true; if (!was) this.onChange();
-    if (m.t === 'bye') { p.on = false; p.seen = 0; this.check(); }
+    if (m.t === 'bye') { this.leave(p); this.check(); }
     if (m.t === 'fx' && S.screen === 'game' && !S.paused && S.ph.name !== 'coach' && this.mod.cheer?.(this, m.pid, m.f)) this.onChange();
     if (m.t === 'ctl' && m.pid === this.vip()) this.ctl(m);
     if (m.t === 'act' && S.screen === 'game' && !S.paused && m.k === S.ph.id) { if (S.ph.name === 'coach') this.done(m.pid); else if (S.ph.name !== 'trialend') this.mod.act(this, m.pid, m); }
@@ -130,7 +139,7 @@ export class Engine {
     if (m.c === 'lobby') this.lobby();
     if (m.c === 'bots' && S.screen === 'lobby') m.count > 0 ? this.addBots(Math.min(MAX - 1, m.count | 0)) : this.dropBots(MAX);
     if (m.c === 'mirror') S.mirror = !S.mirror;
-    if (m.c === 'kick' && S.players[m.who]) { S.players[m.who].gone = true; S.players[m.who].on = false; this.check(); }
+    if (m.c === 'kick' && S.players[m.who]) { this.leave(S.players[m.who]); S.players[m.who].kicked = true; this.check(); }
     this.onChange();
   }
   resume() { const d = this.now() - this.S.paused; this.S.paused = 0; this.shift(d); }
@@ -139,7 +148,7 @@ export class Engine {
     if (gap > 4000) { if (!S.paused) this.shift(gap); for (const p of Object.values(S.players)) p.seen += gap; } // host was asleep
     let ch = false;
     for (const id of S.order) { const p = S.players[id]; if (p.bot) { p.seen = now; continue; } if (p.on && now - p.seen > AWAY) { p.on = false; ch = true; } }
-    if (ch) this.check();
+    if (ch) this.check(); if (S.screen !== 'game' && this.sweep(now)) ch = true;
     if (S.screen === 'game' && !S.paused) {
       if (!['coach', 'trialend', 'howto'].includes(S.ph.name) && this.mod.tick?.(this)) ch = true;
       const ph = this.S.ph;
@@ -157,7 +166,7 @@ export class Engine {
       seq: S.seq, code: S.code, mirror: S.mirror, screen: S.screen, game: S.game, trial: !!S.trial, vip, paused: !!S.paused,
       timer: { id: ph.id, left: ph.end ? Math.max(0, ph.end - now) : null, secs: ph.secs || 0, closing: !!ph.closing },
       players: this.here().map(id => { const p = S.players[id]; return { id, name: p.name, av: p.av, score: p.score, on: p.on, bot: p.bot, crowns: S.night[id] || 0 }; }),
-      stage: this.stage(), pads, acks, full: Object.keys(this.full || {}).filter(id => !S.players[id]),
+      stage: this.stage(), pads, acks, full: Object.keys(this.full || {}).filter(id => this.now() - this.full[id] < 5000 && !(S.players[id] && !S.players[id].gone)), kicked: S.order.filter(id => S.players[id].kicked),
     };
   }
   stage() {

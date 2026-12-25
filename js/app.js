@@ -216,7 +216,8 @@ function phone(code, prof, hosting) {
     const s = c.s; if (!s) return;
     if (why === 'asset') { inst && inst.asset && inst.asset(); if (!P.el.hidden) P.paint(c, true); return; }
     const me = s.players.find(p => p.id === pid), pad = s.pads[pid];
-    if (!me || !pad) { if (s.full.includes(pid)) { quit('That room is full. Fifteen players is the most it can take, but you can watch on another screen.'); } else if (joined) { gone = gone || Date.now(); if (Date.now() - gone > 3000) quit('You’ve left the room.'); } return; }
+    if (!me || !pad) { if (s.full.includes(pid) && Date.now() - born > 2000) { quit('That room is full. Fifteen players is the most it can take, but you can watch on another screen.'); } else if (joined && s.kicked && !s.kicked.includes(pid)) { joined = false; join(); } // our seat was freed while this phone was asleep, so take one again
+      else if (joined) { gone = gone || Date.now(); if (Date.now() - gone > 3000) quit('You’ve left the room.'); } return; }
     joined = true; gone = 0; theme(s);
     if (!hosting && s.b && s.b !== BUILD && sessionStorage.getItem('rn.b') !== s.b) { sessionStorage.setItem('rn.b', s.b); location.reload(); return; } // the TV was updated, so fetch the matching phone version
     $('.id').innerHTML = `${avatar(me.av)}<b>${esc(me.name)}</b>${s.screen === 'lobby' ? '' : `<em>${me.score}</em>`}`; $('.more').hidden = false;
