@@ -1,7 +1,7 @@
 // The waiting room: every player is a little 3D character they can run around with from their phone.
 import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
-import { C, B, F } from './avatars.js';
+import { C, B, F, AV_COUNT } from './avatars.js';
 const INK = 0x1C1A17, R = 9.4, rnd = (a, b) => a + Math.random() * (b - a);
 const toon = c => new THREE.MeshLambertMaterial({ color: c }), ink = new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide });
 const geos = {};
@@ -50,8 +50,8 @@ export function createWorld(canvas, { festive, onEvent, onFail }) {
   // ---- players
   const P = {}, row = { state: {}, was: {} }, vec = new THREE.Vector3();
   function make(p) {
-    const g = new THREE.Group(), body = new THREE.Group(), geo = bodyGeo(p.av % 12), bb = geo.boundingBox, skin = toon(new THREE.Color(C[p.av % 12]));
-    body.add(outlined(geo, skin, 1.045)); const f = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), new THREE.MeshBasicMaterial({ map: face(p.av % 12), transparent: true, depthWrite: false })); f.position.z = bb.max.z + .012; body.add(f); body.position.y = .42 - bb.min.y;
+    const g = new THREE.Group(), body = new THREE.Group(), geo = bodyGeo(p.av % AV_COUNT), bb = geo.boundingBox, skin = toon(new THREE.Color(C[p.av % AV_COUNT]));
+    body.add(outlined(geo, skin, 1.045)); const f = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), new THREE.MeshBasicMaterial({ map: face(p.av % AV_COUNT), transparent: true, depthWrite: false })); f.position.z = bb.max.z + .012; body.add(f); body.position.y = .42 - bb.min.y;
     if (festive) { const h = new THREE.Group(), k = outlined(new THREE.ConeGeometry(.42, .85, 16), toon(0xE5383B), 1.08); k.position.y = .42; const br = new THREE.Mesh(new THREE.TorusGeometry(.4, .13, 8, 18), toon(0xffffff)); br.rotation.x = Math.PI / 2; const pm = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8), toon(0xffffff)); pm.position.y = .9; h.add(k, br, pm); h.position.y = bb.max.y - .1; h.rotation.z = -.16; body.add(h); }
     const limb = (x, y, z, r, m) => { const l = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), m); l.position.set(x, y, z); l.castShadow = true; return l; };
     const lf = limb(-.3, .18, .05, .2, toon(INK)), rf = limb(.3, .18, .05, .2, toon(INK)), lh = limb(bb.min.x - .12, .95, .1, .17, skin), rh = limb(bb.max.x + .12, .95, .1, .17, skin); lf.scale.z = rf.scale.z = 1.4;
@@ -82,9 +82,9 @@ export function createWorld(canvas, { festive, onEvent, onFail }) {
     const hy = up || dance ? 1.75 + (dance ? w * .25 : 0) : .95; o.lh.position.y += (hy - o.lh.position.y) * .3; o.rh.position.y += ((dance ? 1.75 - w * .25 : hy) - o.rh.position.y) * .3; o.lh.position.z = -Math.cos(o.t) * .3 * m; o.rh.position.z = Math.cos(o.t) * .3 * m;
   }
   function size() {
-    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return false; if (w === W && h === H && size.q === q && size.m === mode) return true; W = w; H = h; size.q = q; size.m = mode;
+    const w = canvas.clientWidth, h = canvas.clientHeight; const many = Object.keys(P).length > 10; if (!w || !h) return false; if (w === W && h === H && size.q === q && size.m === mode && size.c === many) return true; size.c = many; W = w; H = h; size.q = q; size.m = mode;
     const s = q * Math.min(1, 1600 / w); ren.setPixelRatio(1); ren.setSize(Math.round(w * s), Math.round(h * s), false); cam.aspect = w / h;
-    if (mode === 'row') { cam.position.set(0, 2.8, 23); cam.lookAt(0, 1.2, 0); cam.setViewOffset(w, h, 0, -h * .32, w, h); } else if (mode === 'podium') { cam.position.set(0, 3.6, 16.5); cam.lookAt(0, 2.5, 0); cam.setViewOffset(w, h, w * .262, 0, w, h); } else { cam.position.set(0, 13.6, 25); cam.lookAt(0, .9, 0); cam.setViewOffset(w, h, -w * .165, h * -.02, w, h); } cam.updateProjectionMatrix(); return true;
+    if (mode === 'row') { cam.position.set(0, 2.8, 23); cam.lookAt(0, 1.2, 0); cam.setViewOffset(w, h, 0, -h * (many ? .275 : .32), w, h); } else if (mode === 'podium') { cam.position.set(0, 3.6, 16.5); cam.lookAt(0, 2.5, 0); cam.setViewOffset(w, h, w * .262, 0, w, h); } else { cam.position.set(0, 13.6, 25); cam.lookAt(0, .9, 0); cam.setViewOffset(w, h, -w * .165, h * -.02, w, h); } cam.updateProjectionMatrix(); return true;
   }
   let last = 0, slow = 0, frames = 0, t0 = 0;
   function frame(now) {
@@ -99,9 +99,9 @@ export function createWorld(canvas, { festive, onEvent, onFail }) {
       if (on && ball.p.y < .62) { ball.p.y = .62; ball.v.y = Math.abs(ball.v.y) > 1.5 ? Math.abs(ball.v.y) * .62 : 0; } if (ball.p.y < -12) { ball.p.set(rnd(-2, 2), 10, rnd(-1, 2)); ball.v.set(0, 0, 0); }
       ball.m.position.copy(ball.p); ball.m.rotation.x += ball.v.z * dt * 1.6; ball.m.rotation.z -= ball.v.x * dt * 1.6; star.rotation.y += dt * 3; star.position.y = star.base + Math.sin(now / 300) * .12;
     } else if (mode === 'row') {
-      const n = list.length, gap = Math.min(3, 24 / n);
+      const n = list.length, gap = Math.min(3, (n > 10 ? 25 : 24) / n), base = n > 10 ? .8 : 1; // a big crowd stands closer together, with name tags at two heights
       list.forEach((o, i) => {
-        const st = row.state[o.id] || '', x = (i - (n - 1) / 2) * gap, big = st === 'talk' ? 1.25 : 1; o.v.y -= 24 * dt; o.p.y += o.v.y * dt; if (o.p.y <= 0) { o.p.y = 0; if (o.air) o.sq = .25; o.v.y = 0; o.air = false; o.jumps = 0; }
+        const st = row.state[o.id] || '', x = (i - (n - 1) / 2) * gap, big = base * (st === 'talk' ? 1.25 : 1); o.s.scale.set(2.9 / base, .54 / base, 1); o.s.position.y = n > 10 && i % 2 ? -1.12 : n > 10 ? -.48 : -.38; o.v.y -= 24 * dt; o.p.y += o.v.y * dt; if (o.p.y <= 0) { o.p.y = 0; if (o.air) o.sq = .25; o.v.y = 0; o.air = false; o.jumps = 0; }
         const dx = x - o.p.x; o.p.x += dx * Math.min(1, dt * 6); o.v.x = Math.abs(dx) > .1 ? dx * 5 : 0; o.v.z = 0; o.p.z += (0 - o.p.z) * Math.min(1, dt * 5);
         if (row.was[o.id] !== st) { if (st === 'done' || st === 'win') { o.v.y = 8; o.air = true; } row.was[o.id] = st; }
         pose(o, dt, st === 'talk' || st === 'win'); if (st === 'todo') { o.body.rotation.z = Math.sin(now / 420 + i) * .1; o.rh.position.y = 1.5 + Math.sin(now / 210 + i) * .06; o.rh.position.x = o.hx[1] - .35; } else o.rh.position.x = o.hx[1]; const k = o.g.scale.x + (big - o.g.scale.x) * .15; o.g.scale.setScalar(k);
@@ -118,7 +118,7 @@ export function createWorld(canvas, { festive, onEvent, onFail }) {
     input(id, m) { const o = P[id]; if (!o || (mode !== 'lobby' && mode !== 'row')) return; if (mode === 'row') { if (m.j) jump(o); return; } const c = v => Math.max(-1, Math.min(1, +v || 0)); o.idle = 0; o.in = { x: c(m.x), y: c(m.y) }; if (m.j) jump(o); },
     mode(m, order = []) {
       const key = m + (m === 'podium' ? order.join() : ''); if (key === this.key) return; this.key = key; const was = mode; mode = m; canvas.style.display = m ? 'block' : 'none'; room.visible = m === 'lobby'; blocks.visible = m === 'podium'; if (snow) snow.visible = m !== 'row'; deck.visible = m === 'row';
-      for (const o of Object.values(P)) { o.rank = order.indexOf(o.id); if (o.rank < 0) o.rank = 99; if (m === 'lobby' && was !== 'lobby') { o.txt = null; this.label(o.id, o.stars ? `${o.name}  ★${o.stars}` : o.name); } if (m === 'podium') this.label(o.id, o.name); o.g.visible = m !== 'podium' || o.rank < 3; o.v.set(0, 0, 0); o.in = { x: 0, y: 0 }; o.g.scale.setScalar(1); o.s.position.y = m === 'row' ? -.38 : o.tagY; if (m === 'row') { o.p.set(o.p.x * .4, was === 'row' ? 0 : rnd(3, 7), 0); o.dir = 0; o.air = true; } if (m === 'podium' && o.rank < 3) { o.p.set(STEP[o.rank][0], STEP[o.rank][1], 0); o.dir = 0; } else if (m === 'lobby' && was !== 'lobby') { o.p.set(rnd(-4, 4), rnd(6, 12), rnd(-3, 4)); o.air = true; } }
+      for (const o of Object.values(P)) { o.rank = order.indexOf(o.id); if (o.rank < 0) o.rank = 99; if (m === 'lobby' && was !== 'lobby') { o.txt = null; this.label(o.id, o.stars ? `${o.name}  ★${o.stars}` : o.name); } if (m === 'podium') this.label(o.id, o.name); o.g.visible = m !== 'podium' || o.rank < 3; o.v.set(0, 0, 0); o.in = { x: 0, y: 0 }; o.g.scale.setScalar(1); o.s.scale.set(2.9, .54, 1); o.s.position.y = m === 'row' ? -.38 : o.tagY; if (m === 'row') { o.p.set(o.p.x * .4, was === 'row' ? 0 : rnd(3, 7), 0); o.dir = 0; o.air = true; } if (m === 'podium' && o.rank < 3) { o.p.set(STEP[o.rank][0], STEP[o.rank][1], 0); o.dir = 0; } else if (m === 'lobby' && was !== 'lobby') { o.p.set(rnd(-4, 4), rnd(6, 12), rnd(-3, 4)); o.air = true; } }
     },
     // What each player is doing during a game: 'todo', 'done', 'talk' or 'win'
     states(m) { row.state = m; },

@@ -4,7 +4,7 @@ import { THEMES } from './themes.js';
 import { MODS } from './games.js';
 import { AV_COUNT } from './avatars.js';
 
-const VER = 3, GRACE = 2500, AWAY = 15000, MAX = 10;
+const VER = 3, GRACE = 2500, AWAY = 15000, MAX = 15;
 export const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
 export class Engine {
@@ -128,7 +128,7 @@ export class Engine {
     if (m.c === 'skip' && S.screen === 'game') { if (S.paused) this.resume(); this.next(); }
     if (m.c === 'pause' && S.screen === 'game') S.paused ? this.resume() : (S.paused = this.now());
     if (m.c === 'lobby') this.lobby();
-    if (m.c === 'bots' && S.screen === 'lobby') m.count > 0 ? this.addBots(Math.min(9, m.count | 0)) : this.dropBots(MAX);
+    if (m.c === 'bots' && S.screen === 'lobby') m.count > 0 ? this.addBots(Math.min(MAX - 1, m.count | 0)) : this.dropBots(MAX);
     if (m.c === 'mirror') S.mirror = !S.mirror;
     if (m.c === 'kick' && S.players[m.who]) { S.players[m.who].gone = true; S.players[m.who].on = false; this.check(); }
     this.onChange();

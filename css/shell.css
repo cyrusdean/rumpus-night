@@ -91,3 +91,6 @@ body:not(.has3d).w-lobby .band{display:none}
 .w-lobby .cap{max-height:4.3em}
 .framed:not(.hang) .bub>span{padding:.15em .3em;bottom:.2em}.framed:not(.hang) .bub .rx svg{width:1.8em;height:1.8em}
 .tv.hang .log.ok{visibility:hidden}
+.xl .pl{width:3.8em;margin:0 .07em;padding:1.7em .1em .15em}
+.xl .pic{width:2.9em;height:2.9em;margin-left:-1.45em;top:-1.35em}
+.xl .pl b{font-size:.66em}.xl .pl em{font-size:.95em}

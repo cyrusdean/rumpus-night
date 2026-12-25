@@ -35,7 +35,7 @@ class Host {
     try { const w = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},100)']))); w.onmessage = () => this.loop(); } catch (e) { setInterval(() => this.loop(), 100); }
     window.addEventListener('pagehide', () => this.save());
   }
-  up(m) { if (!m) return; if (m.t === 'need') { (m.ids || []).slice(0, 40).forEach(i => { if (this.E.S.assets[i]) this.need.add(i); }); return; } if (m.t === 'hello') { if (m.w) this.watch = Date.now(); this.dirty = true; return; }
+  up(m) { if (!m) return; if (m.t === 'need') { (m.ids || []).slice(0, 60).forEach(i => { if (this.E.S.assets[i]) this.need.add(i); }); return; } if (m.t === 'hello') { if (m.w) this.watch = Date.now(); this.dirty = true; return; }
     if (m.t === 'mv') { if (this.E.S.players[m.pid]) { this.moves.push({ id: m.pid, x: m.x, y: m.y, j: m.j }); this.E.S.players[m.pid].seen = Date.now(); } return; }
     if (m.t === 'fx') { const now = Date.now(), p = this.E.S.players[m.pid]; if (!p || p.gone || now - (this.fxAt[m.pid] || 0) < 250) return; this.fxAt[m.pid] = now; const f = { t: 'fx', id: m.pid, f: Math.abs(m.f | 0) % 6 }; this.onView(f); if (this.watching() || this.E.S.mirror) this.link.send(f); }
     this.E.up(m); }
@@ -105,7 +105,7 @@ class Painter {
 class Strip {
   constructor(el) { this.el = el; this.m = {}; }
   update(s) {
-    const st = s.stage, ids = s.players.map(p => p.id); this.el.classList.toggle('many', ids.length > 7);
+    const st = s.stage, ids = s.players.map(p => p.id); this.el.classList.toggle('many', ids.length > 7); this.el.classList.toggle('xl', ids.length > 10);
     for (const id in this.m) if (!ids.includes(id)) { this.m[id].e.remove(); delete this.m[id]; }
     const top = Math.max(...s.players.map(p => p.score));
     s.players.forEach(p => {
@@ -216,7 +216,7 @@ function phone(code, prof, hosting) {
     const s = c.s; if (!s) return;
     if (why === 'asset') { inst && inst.asset && inst.asset(); if (!P.el.hidden) P.paint(c, true); return; }
     const me = s.players.find(p => p.id === pid), pad = s.pads[pid];
-    if (!me || !pad) { if (s.full.includes(pid)) { quit('That room is full. Ten players is the most it can take, but you can watch on another screen.'); } else if (joined) { gone = gone || Date.now(); if (Date.now() - gone > 3000) quit('You’ve left the room.'); } return; }
+    if (!me || !pad) { if (s.full.includes(pid)) { quit('That room is full. Fifteen players is the most it can take, but you can watch on another screen.'); } else if (joined) { gone = gone || Date.now(); if (Date.now() - gone > 3000) quit('You’ve left the room.'); } return; }
     joined = true; gone = 0; theme(s);
     if (!hosting && s.b && s.b !== BUILD && sessionStorage.getItem('rn.b') !== s.b) { sessionStorage.setItem('rn.b', s.b); location.reload(); return; } // the TV was updated, so fetch the matching phone version
     $('.id').innerHTML = `${avatar(me.av)}<b>${esc(me.name)}</b>${s.screen === 'lobby' ? '' : `<em>${me.score}</em>`}`; $('.more').hidden = false;

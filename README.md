@@ -7,7 +7,7 @@ Six original party games for one TV and a room full of phones.
 - **No TV:** on the main address, choose "No TV? Run it from this phone".
 - **Second TV:** open `/tv/?watch=CODE`.
 
-One-Up, Finger Pointers, Stitched Up, Smooth Smuggler and Dial It In take 3 to 10 players. Gravy Emergency takes 2 to 10.
+One-Up, Finger Pointers, Stitched Up, Smooth Smuggler and Dial It In take 3 to 15 players. Gravy Emergency takes 2 to 15.
 
 - **Waiting room:** each player's 3D character runs and jumps around the TV from their phone. Slow or old TVs get flat characters instead.
 - **Testing alone:** join from one phone and choose "Add practice players".

@@ -11,6 +11,7 @@ const oneup = {
   over: E => E.S.ph.name === 'result',
   start(E) {
     const g = E.S.g, mix = E.shuffle(['classic', 'blank', 'letters', 'review', 'advice', 'poem']).slice(0, 4), order = [mix[0], 'caption', 'about', mix[1], mix[2], mix[3], 'about'];
+    if (g.order.length > 10) order.splice(4, 2); // fifteen answers a round take a while to read out, so big rooms play five rounds
     if (E.S.trial) order.splice(0, 9, 'classic'); else if (E.rnd() < .5) { order[1] = mix[0]; order[0] = 'caption'; }
     const who = E.shuffle(g.order); let a = 0; const one = (k, base) => E.themed(k, base, 1)[0];
     g.rounds = order.map(k => {
@@ -111,9 +112,9 @@ const stitched = {
       g.sent = 'What a name'; return E.phase('name', 45, { input: true, need: g.order });
     }
     if (n === 'name') { for (const c of g.c) c.name ||= 'Nameless Horror'; g.sent = 'It has spoken'; return E.phase('line', 40, { input: true, need: g.order }); }
-    if (n === 'line') { g.i = 0; return E.phase('show', g.c.length > 6 ? 7 : 9); }
+    if (n === 'line') { g.i = 0; return E.phase('show', g.c.length > 10 ? 5 : g.c.length > 6 ? 7 : 9); }
     if (n === 'show') {
-      if (++g.i < (E.S.trial ? 1 : g.c.length)) return E.phase('show', g.c.length > 6 ? 7 : 9);
+      if (++g.i < (E.S.trial ? 1 : g.c.length)) return E.phase('show', g.c.length > 10 ? 5 : g.c.length > 6 ? 7 : 9);
       const s = E.shuffle(g.c.map(c => c.i)), N = s.length, pairs = [];
       if (N <= 5) for (let i = 0; i < N; i++) pairs.push([s[i], s[(i + 1) % N]]);
       else for (let i = 0; i < N; i += 2) pairs.push([s[i], s[i + 1] ?? s[0]]);
@@ -179,15 +180,15 @@ const smuggler = {
   next(E) {
     const g = E.S.g, n = E.S.ph.name, who = g.turns[g.t];
     if (n === 'howto') return this.turn(E);
-    if (n === 'ready') return E.phase('talk', g.order.length > 6 ? 35 : 45);
-    if (n === 'talk') return E.phase('guess', g.order.length > 6 ? 25 : 30, { input: true, need: E.active().filter(p => p !== who) });
+    if (n === 'ready') return E.phase('talk', g.order.length > 10 ? 25 : g.order.length > 6 ? 35 : 45);
+    if (n === 'talk') return E.phase('guess', g.order.length > 10 ? 20 : g.order.length > 6 ? 25 : 30, { input: true, need: E.active().filter(p => p !== who) });
     if (n === 'guess') {
       const catchPts = g.order.length <= 4 ? 100 : g.order.length <= 6 ? 75 : 50; // big rooms listen far more often than they speak
       const voters = Object.keys(g.picks); g.res = g.board.map(w => ({ w, real: g.real.includes(w), said: g.said.includes(w), by: voters.filter(p => g.picks[p].includes(w)) }));
       g.earned = 0;
       for (const r of g.res) if (r.real && r.said) { const missed = voters.length ? 1 - r.by.length / voters.length : 0; r.pts = Math.round(missed * 30) * 10; g.earned += r.pts; for (const p of r.by) { E.add(p, catchPts); inc(g.ears, p); } }
       g.stars = Object.values(g.claps).reduce((a, b) => a + b, 0); g.best[who] = Math.max(g.best[who] || 0, g.earned); inc(g.love, who, g.stars);
-      E.add(who, g.earned + g.stars * 10); return E.phase('reveal', 10);
+      E.add(who, g.earned + g.stars * 10); return E.phase('reveal', g.order.length > 10 ? 8 : 10);
     }
     if (n === 'reveal') { if (g.t === Math.floor(g.turns.length / 2) - 1) { g.scoreTitle = 'Halfway through customs'; return E.phase('scores', 7); } return this.turn(E); }
     if (n === 'scores') return this.turn(E);
@@ -225,9 +226,9 @@ const dial = {
   over: E => E.S.ph.name === 'reveal',
   tick(E) { const g = E.S.g, ph = E.S.ph; if (ph.name !== 'guess' || ph.closing) return false; const n = Math.min(4, 1 + Math.floor((ph.secs * 1000 - (ph.end - E.now())) / 5500)); if (n <= g.shown) return false; g.shown = n; return true; },
   seen(g, who) { return g.vals[who].map((v, i) => (i < g.shown ? v : null)); },
-  start(E) { const g = E.S.g, n = g.order.length; g.rounds = n <= 4 ? 3 : 2; g.r = 0; g.right = {}; g.open = {}; g.fast = {}; },
+  start(E) { const g = E.S.g, n = g.order.length; g.rounds = n <= 4 ? 3 : n <= 10 ? 2 : 1; g.r = 0; g.right = {}; g.open = {}; g.fast = {}; },
   set(E) {
-    const g = E.S.g, size = g.order.length >= 8 ? 16 : 12; g.grid = E.themed('things', THINGS, size); g.scales = E.deal('scales', SCALES, 4); g.people = !E.S.trial && g.r === g.rounds - 1;
+    const g = E.S.g, size = g.order.length > 10 ? 20 : g.order.length >= 8 ? 16 : 12; g.grid = E.themed('things', THINGS, size); g.scales = E.deal('scales', SCALES, 4); g.people = !E.S.trial && g.r === g.rounds - 1;
     if (g.people) { const who = E.shuffle(g.order).slice(0, 5); g.grid = E.shuffle([...who.map(p => E.P(p).name), ...g.grid.slice(who.length)]); }
     const s = E.shuffle(g.grid.map((_, i) => i)); g.secret = {}; g.order.forEach((p, i) => g.secret[p] = s[i]); g.vals = {}; g.taken = []; g.sent = 'Dialed in!';
     E.phase('set', 60, { input: true, need: g.order });
@@ -252,7 +253,7 @@ const dial = {
   },
   stage(E) {
     const g = E.S.g, n = E.S.ph.name, grid = g.grid;
-    if (n === 'set') return { v: 'board', kick: g.people ? 'Last round. You’re on the board now!' : `Round ${g.r + 1} of ${g.rounds}`, title: g.people ? 'Rate your secret thing. Or person' : 'Rate your secret thing', grid };
+    if (n === 'set') return { v: 'board', kick: g.people ? (g.rounds > 1 ? 'Last round. You’re on the board now!' : 'One big round. Some of you are on the board!') : `Round ${g.r + 1} of ${g.rounds}`, title: g.people ? 'Rate your secret thing. Or person' : 'Rate your secret thing', grid };
     const who = g.q[g.t], base = { v: 'profile', who, scales: g.scales, vals: this.seen(g, who), grid, taken: g.taken };
     if (n === 'guess') return { ...base, title: `What is ${E.P(who).name} describing?`, worth: WORTH[g.shown] };
     return { ...base, title: g.ok ? `It was: ${grid[g.secret[who]]}` : `Nobody got it! It was: ${grid[g.secret[who]]}`, answer: g.secret[who], by: grid.map((_, i) => Object.keys(g.guess).filter(p => g.guess[p] === i)) };
@@ -319,8 +320,8 @@ const gravy = {
       }
       g.cool = now;
     } else {
-      // The pot cools by itself, so standing around is never safe
-      const was = Math.ceil(g.meter); g.meter = Math.max(0, g.meter - Math.min(1000, Math.max(0, now - (g.cool || now))) / 1000 * cooks.length * COOL[g.sh]); g.cool = now; if (Math.ceil(g.meter) !== was) ch = true;
+      // The pot cools by itself, so standing around is never safe. Past ten cooks it's harder to hear anyone, so extra people add less
+      const was = Math.ceil(g.meter); g.meter = Math.max(0, g.meter - Math.min(1000, Math.max(0, now - (g.cool || now))) / 1000 * (cooks.length > 10 ? 10 + (cooks.length - 10) * .4 : cooks.length) * COOL[g.sh]); g.cool = now; if (Math.ceil(g.meter) !== was) ch = true;
       if (g.thief && now > g.thief.end) { this.say(g, false, `The thief got away with the ${g.thief.food}!`); g.thief = null; g.biteAt = now + 5000; ch = true; }
       if (!g.thief && g.misAt[0] && now > g.misAt[0] && E.S.ph.end - now > 8500) { g.misAt.shift(); let kind = g.plan.pop() || 'tap'; if (kind === 'swap' && cooks.length < 2) kind = 'tap';
         const m = kind === 'tap' ? E.deal('mishaps', MISHAPS, 1)[0] : kind === 'freeze' ? ['Grandma’s looking!', 'Freeze'] : ['Grandpa tidied up!', 'New buttons'];

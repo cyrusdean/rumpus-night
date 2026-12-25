@@ -701,3 +701,61 @@ mark{background:#FFD447;color:inherit;border-radius:.2em;padding:0 .18em;box-dec
 .stage.ministage .galtext li{margin:0 5px 16px 0}.stage.ministage .spk{margin:0 auto 16px}.stage.ministage .spk .huge{width:96px;height:96px}
 .stage.ministage .accused.top>b{font-size:15px}.stage.ministage .blame{padding-top:0}
 .stage.ministage .galtext,.stage.ministage .res,.stage.ministage .pair{padding:0 6px}
+/* More than ten players: the ten-player layouts, squeezed a little */
+.stage .lineup.xl .guest{width:3.65em;margin:.1em .08em}
+.stage .lineup.xl .guest b{font-size:.72em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage .lineup.xl .av{width:3.4em!important;height:3.4em!important}
+.stage .ready.xl .w{width:3.7em;margin:0 .1em}
+.stage .ready.xl .w i{font-size:.8em}
+.tv .v-lobby .logo.xl{font-size:2.4em}
+body:not(.has3d) .v-lobby .logo.xl br{display:none}
+.v-lobby .logo.xl~.lobfoot .mini i{display:none}
+.stage .crowd.lots.xl .guest{width:4.25em;margin:.15em;padding:.2em .1em}
+.stage .crowd.lots.xl .guest .av{width:2.5em;height:2.5em}
+.stage .crowd.lots.xl .guest b{display:block;white-space:nowrap;font-size:.78em;overflow:hidden;text-overflow:ellipsis}
+.stage .cards.xl .card{width:11.2em;min-height:4.4em;margin:.2em;padding:.15em .4em}
+.stage .cards.xl .card p{font-size:.98em}
+.stage .cards.xl .card p.long{font-size:.84em;line-height:1.05}
+.stage .stack.xl .rows{grid-template-columns:repeat(4,minmax(0,1fr));grid-column-gap:.35em}
+.stage .stack.xl .row{padding:.05em .35em .05em .2em;margin-bottom:.18em;min-height:2.05em}
+.stage .stack.xl .row .vs{max-width:2.6em;margin-left:.2em}
+.stage .stack.xl .row .vs .av{width:1.1em;height:1.1em}
+.stage .stack.xl .row b.pts{font-size:.8em;min-width:1.5em}
+.stage .stack.xl .winner{margin:.2em 0 .45em;padding-top:.1em;padding-bottom:.2em}
+.stage .stack.xl .wface .av{width:3.4em;height:3.4em}
+.stage .stack.xl .row p{font-size:.68em;line-height:1.05}
+.stage .stack.xl .row>.av{width:1.4em;height:1.4em;margin-right:.3em}
+.stage .blame.xl .accused{width:3.75em;margin:0 .08em}
+.stage .blame.xl .accused>.av{width:3.3em;height:3.3em}
+.stage .blame.xl .accused>b{font-size:.68em;overflow:hidden;text-overflow:ellipsis}
+.stage .blame.xl .accused.top{width:7em}
+.stage .blame.xl .accused.top>.av{width:6em;height:6em}
+.stage .blame.xl .fingers{font-size:.8em}
+.stage .conf.xl .burst.num{width:8em;height:8em}
+.stage .conf.xl .verdict .shead{padding:.35em 1.2em .3em}
+.stage .conf.xl .verdict .shead h1{font-size:2.2em}
+.stage .conf.xl .q{font-size:1.1em}
+.stage .conf.xl .gs span,.stage .conf.xl .gs em{display:inline-block}
+.stage .conf.xl .gs em{font-size:.95em;margin-left:.3em}
+.stage .duel.xl .vs .av{width:1.05em;height:1.05em;margin-right:.05em}
+.stage .conf.xl .num b{font-size:4em}
+.stage .conf.xl .yn i{font-size:.72em}
+.stage .conf.xl .guesses{margin-top:.6em}
+.stage .conf.xl .gs{width:6.3em;margin:.18em;padding:.15em .2em}
+.stage .conf.xl .gs .av{width:2.1em;height:2.1em}
+.stage .board.two.xl{grid-template-columns:repeat(3,minmax(0,1fr));max-width:60em}
+.stage .board.two.xl .bar strong{min-width:2.6em;font-size:1.15em}
+.stage .final .board.two.xl{grid-column-gap:.35em}
+.stage .final .board.two.xl .bar{padding:.05em .35em .05em .1em;border-radius:.5em}
+.stage .final .board.two.xl .bar .av{width:1.5em;height:1.5em;margin-right:.25em}
+.stage .final .board.two.xl .bar b{font-size:.8em}
+.stage .final .board.two.xl .bar strong{font-size:.9em;min-width:2.4em}
+.stage .final .board.two.xl .bar>em{font-size:.85em}
+.stage .grid.n20>div{height:2.6em;margin:.22em;font-size:1.1em}
+.stage .grid.small.n20{grid-template-columns:repeat(4,1fr);grid-gap:.25em}
+.stage .grid.small.n20>div{font-size:.8em;height:3.6em;margin:0}
+.stage.ministage .grid.small.n20{display:grid;grid-gap:6px}
+.stage.ministage .blame.xl .accused{width:62px;margin:8px 3px}.stage.ministage .blame.xl .accused>.av{width:44px;height:44px}
+.stage.ministage .stack.xl .rows,.stage.ministage .board.two.xl{display:block}
+.stage .grid.small.n20 .vs{margin-top:0}
+.stage .grid.small.n20 .vs .av{width:.82em;height:.82em;margin-right:.03em}
